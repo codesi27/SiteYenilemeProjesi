@@ -1,0 +1,1041 @@
+status: exited
+stdout file: /figaro/tool-output/bash/0/stdout (56067 bytes)
+stderr file: /figaro/tool-output/bash/0/stderr (0 bytes)
+exit code: 0
+
+OUTPUT TRUNCATED: the head-and-tail previews below are INCOMPLETE; the middle is omitted. Complete output is saved at the stdout/stderr paths above. If your task depends on omitted content, you MUST use `read` on the relevant file and follow its continuation offsets through the required content before generating or changing code. Do not guess or infer omitted content from the preview. Reading with bash again can truncate again.
+
+--- stdout (head + tail; full output in file above) ---
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import path from 'node:path'
+
+import siteConfiguration from './.figma/make/site.json'
+
+// Vite config — https://vitejs.dev/config/
+export default defineConfig(({ mode }) => {
+  // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
+  const emitSourcemaps = mode === 'development'
+
+  return {
+    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
+    build: {
+      sourcemap: emitSourcemaps ? 'inline' : false,
+      minify: !emitSourcemaps,
+    },
+    plugins: [
+      react(),
+      tailwindcss(),
+      figmaSiteConfiguration(siteConfiguration),
+      figmaErrorOverlayReplay(),
+      figmaReactRefreshBoundaryFallback(),
+      figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
+    },
+    server: {
+      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
+      port: parseInt(process.env.PORT || '8443'),
+      strictPort: true,
+      watch: { ignored: ['**/.figma/**'] },
+    },
+    preview: {
+      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
+      port: parseInt(process.env.PORT || '8443'),
+    },
+  }
+})
+
+type FigmaSiteConfiguration = {
+  title?: string
+  description?: string
+  language?: string
+  robots?: {
+    index?: boolean
+  }
+  icons?: {
+    icon?: string
+  }
+  openGraph?: {
+    image?: string
+  }
+  analytics?: {
+    googleAnalyticsId?: string
+  }
+  customScripts?: {
+    headStart?: string
+    headEnd?: string
+    bodyStart?: string
+    bodyEnd?: string
+  }
+  accessibility?: {
+    addBypassLinks?: boolean
+  }
+}
+
+/** Applies /.figma/make/site.json to the generated document shell. */
+function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
+  function sanitizeHtmlValue(value: string | undefined): string {
+    return value?.replace(/[^a-zA-Z0-9_-]/g, '') || ''
+  }
+  function escapeHtmlText(value: string): string {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  }
+  function replaceHtmlCommentSlot(html: string, slotName: string, content: string): string {
+    return html.replace(`<!-- ${slotName} -->`, content)
+  }
+
+  const title = config.title ?? "Figma Make App"
+  const description = config.description ?? ''
+  const favicon = config.icons?.icon ?? ''
+  const socialImage = config.openGraph?.image ?? ''
+  const language = sanitizeHtmlValue(config.language) || 'en'
+  const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId)
+  const headStart = config.customScripts?.headStart ?? ''
+  const headEnd = config.customScripts?.headEnd ?? ''
+  const bodyStart = config.customScripts?.bodyStart ?? ''
+  const bodyEnd = config.customScripts?.bodyEnd ?? ''
+  const robotsTxt = config.robots?.index === false ? 'User-agent: *\nDisallow: /\n' : ''
+
+  return {
+    name: 'figma-site-configuration',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!robotsTxt || req.url?.split('?')[0] !== '/robots.txt') return next()
+
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.end(robotsTxt)
+      })
+    },
+    generateBundle() {
+      if (!robotsTxt) return
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: robotsTxt,
+      })
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        let result = html
+        result = replaceHtmlCommentSlot(result, 'figma:lang', language)
+        result = replaceHtmlCommentSlot(result, 'figma:title', escapeHtmlText(title))
+        result = replaceHtmlCommentSlot(result, 'figma:head-start', headStart)
+        result = replaceHtmlCommentSlot(result, 'figma:head-end', headEnd)
+        result = replaceHtmlCommentSlot(result, 'figma:body-start', bodyStart)
+        result = replaceHtmlCommentSlot(result, 'figma:body-end', bodyEnd)
+
+        const tags: HtmlTagDescriptor[] = []
+        if (description) {
+          tags.push({ tag: 'meta', attrs: { name: 'description', content: description }, injectTo: 'head' })
+        }
+        if (config.robots?.index === false) {
+          tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' })
+        }
+        if (favicon) {
+          tags.push({ tag: 'link', attrs: { rel: 'icon', href: favicon }, injectTo: 'head' })
+        }
+        if (title) {
+          tags.push({ tag: 'meta', attrs: { property: 'og:title', content: title }, injectTo: 'head' })
+        }
+        if (description) {
+          tags.push({ tag: 'meta', attrs: { property: 'og:description', content: description }, injectTo: 'head' })
+        }
+        if (socialImage) {
+          tags.push(
+            { tag: 'meta', attrs: { property: 'og:image', content: socialImage }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
+          )
+        }
+
+        if (googleAnalyticsId) {
+          tags.push(
+            {
+              tag: 'script',
+              attrs: {
+                async: true,
+                src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
+              },
+              injectTo: 'head',
+            },
+            {
+              tag: 'script',
+              children: `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', ${JSON.stringify(googleAnalyticsId)});
+`,
+              injectTo: 'head',
+            },
+          )
+        }
+
+        if (config.accessibility?.addBypassLinks) {
+          tags.push(
+            {
+              tag: 'style',
+              children: `
+  .figma-bypass-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 2147483647;
+    transform: translateY(-150%);
+    border-radius: 6px;
+    background: #111827;
+    color: #fff;
+    padding: 8px 12px;
+    font: 600 14px/1.2 system-ui, sans-serif;
+    text-decoration: none;
+  }
+  .figma-bypass-link:focus {
+    transform: translateY(0);
+  }
+`,
+              injectTo: 'head',
+            },
+            {
+              tag: 'a',
+              attrs: { class: 'figma-bypass-link', href: '#root' },
+              children: 'Skip to content',
+              injectTo: 'body-prepend',
+            },
+          )
+        }
+
+        return {
+          html: result,
+          tags,
+        }
+      },
+    },
+  }
+}
+
+/**
+ * Replay the most recent build error to clients that connect after
+ * it was first broadcast. Vite buffers an error payload only while
+ * no clients are connected and clears the buffer on the first
+ * reconnect (see `bufferedMessage` in `createWebSocketServer`), so
+ * if the preview iframe reloads after Vite already delivered an
+ * error to a live socket, the new socket misses the payload and
+ * the overlay stays hidden even though the build is still broken.
+ * We intercept `ws.send` to remember the latest error and replay
+ * it on every new connection; the cache clears on a successful
+ * `update` or `full-reload` so a stale overlay can't survive a
+ * fixed build.
+ */
+function figmaErrorOverlayReplay(): Plugin {
+  return {
+    name: 'figma-error-overlay-replay',
+    apply: 'serve',
+    configureServer(server) {
+      let lastError: object | null = null
+
+      const origSend = server.ws.send.bind(server.ws) as (...args: any[]) => void
+      server.ws.send = ((...args: any[]) => {
+        const payload = args[0]
+        if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+          const type = (payload as { type?: string }).type
+          if (type === 'error') {
+            lastError = payload as object
+          } else if (type === 'update' || type === 'full-reload') {
+            lastError = null
+          }
+        }
+        return origSend(...args)
+      }) as typeof server.ws.send
+
+      server.ws.on('connection', (socket) => {
+        if (lastError !== null) {
+          socket.send(JSON.stringify(lastError))
+        }
+      })
+    },
+  }
+}
+
+/**
+ * Reload when a module that previously defined a React Refresh boundary stops
+ * defining one. This happens when an agent moves a component into a new file
+ * and replaces the old module with a re-export:
+ *
+ *   export { default } from './app/App'
+ *
+ * Vite otherwise accepts the update using the previous module's HMR boundary,
+ * but the re-export-only transform no longer registers a replacement for the
+ * mounted component family. React reports a successful refresh while leaving
+ * the old tree mounted until the page is reloaded.
+ */
+function figmaReactRefreshBoundaryFallback(): Plugin {
+  type ModuleNode = import('vite').ModuleNode
+  const hadRefreshBoundary = new Map<string, boolean>()
+  const lostRefreshBoundaries = new Set<string>()
+  let sendFullReload: (() => void) | null = null
+
+  return {
+    name: 'figma-react-refresh-boundary-fallback',
+    apply: 'serve',
+    enforce: 'post',
+    configureServer(server) {
+      sendFullReload = () => server.ws.send({ type: 'full-reload', path: '*' })
+    },
+    handleHotUpdate({ modules, server, timestamp }) {
+      if (lostRefreshBoundaries.size === 0) return
+
+      const visited = new Set<ModuleNode>()
+      const pending = [...modules]
+      while (pending.length > 0) {
+        const current = pending.pop()
+        if (!current || visited.has(current)) continue
+        visited.add(current)
+
+        const moduleId = current.id?.split('?')[0]
+        if (moduleId && lostRefreshBoundaries.has(moduleId)) {
+          const invalidated = new Set<ModuleNode>()
+          for (const updatedModule of modules) {
+            server.moduleGraph.invalidateModule(updatedModule, invalidated, timestamp, true)
+          }
+          sendFullReload?.()
+          return []
+        }
+
+        pending.push(...current.importers)
+      }
+    },
+    transform(code, id) {
+      if (!/\.[jt]sx?(?:\?|$)/.test(id) || id.includes('/node_modules/')) return null
+
+      const moduleId = id.split('?')[0] ?? id
+      const hasRefreshBoundary = code.includes('registerExportsForReactRefresh')
+      const previousHadRefreshBoundary = hadRefreshBoundary.get(moduleId)
+      hadRefreshBoundary.set(moduleId, hasRefreshBoundary)
+
+      if (hasRefreshBoundary) lostRefreshBoundaries.delete(moduleId)
+      if (previousHadRefreshBoundary && !hasRefreshBoundary) {
+        lostRefreshBoundaries.add(moduleId)
+        queueMicrotask(() => sendFullReload?.())
+      }
+
+      return null
+    },
+  }
+}
+
+/**
+ * Serves a blank render-target page at /.figma/make/kit.html that
+ * the Figma preview script drives directly. The page exposes a
+ * registry of every file matching `storiesGlob` on
+ * window.__FIGMA__.stories so the design surface can dynamically
+ * import + mount each entry into its own grid view.
+ *
+ * Dev-only: `apply: 'serve'` gates the plugin to `vite dev`. Prod
+ * builds (`vite build`) skip it entirely so the route doesn't leak
+ * into shipped bundles.
+ */
+function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin {
+  const storiesGlob = Array.isArray(options.storiesGlob) ? options.storiesGlob : [options.storiesGlob]
+  const ROUTE = '/.figma/make/kit.html'
+  const VIRTUAL_ID = 'virtual:figma-stories'
+  const RESOLVED_ID = '\0' + VIRTUAL_ID
+  const STORIES_MODULE = `export const stories = import.meta.glob(${JSON.stringify(storiesGlob)})`
+  const HTML_BOOTSTRAP = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+<div id="figma-make-kit-root"></div>
+<script type="module">
+  import { stories } from 'virtual:figma-stories'
+  window.__FIGMA__ = Object.assign(window.__FIGMA__ ?? {}, { stories })
+  window.dispatchEvent(new CustomEvent('figma.ready'))
+</script>
+</body>
+</html>`
+
+  return {
+    name: 'figma-make-kit',
+    apply: 'serve',
+    resolveId(id) {
+      if (id === VIRTUAL_ID) return RESOLVED_ID
+      return null
+    },
+    load(id) {
+      if (id !== RESOLVED_ID) return null
+      return STORIES_MODULE
+    },
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = req.url || ''
+        if (url.split('?')[0] !== ROUTE) return next()
+
+        try {
+          res.setHeader('Content-Type', 'text/html')
+          res.end(await server.transformIndexHtml(url, HTML_BOOTSTRAP))
+        } catch (err) {
+          next(err as Error)
+        }
+      })
+    },
+  }
+}
+import assert from "node:assert/strict";
+import { readFile, stat } from "node:fs/promises";
+import { join } from "node:path";
+
+// Run after pnpm build. Checks actual deployable HTML, not just client metadata.
+const origin = "https://www.asyapii.com";
+const sitemap = await readFile("dist/sitemap.xml", "utf8");
+const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+assert.equal(paths.length, 17, "Expected 17 indexable routes");
+assert.equal(new Set(paths).size, paths.length, "Duplicate sitemap route");
+const htmlByPath = new Map();
+const titles = new Set();
+const descriptions = new Set();
+const decodeAttribute = (value) => value.replaceAll("&amp;", "&").replaceAll("&#x27;", "'").replaceAll("&#39;", "'").replaceAll("&quot;", '"');
+for (const path of paths) {
+  const html = await readFile(join("dist", path === "/" ? "index.html" : `${path.slice(1)}.html`), "utf8");
+  htmlByPath.set(path, html);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert.ok(title && !titles.has(title), `${path}: unique title`);
+  assert.ok(description && !descriptions.has(description), `${path}: unique description`);
+  titles.add(title);
+  descriptions.add(description);
+  assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`), `${path}: canonical`);
+  assert.ok(!html.includes("noindex"), `${path}: indexable`);
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)?.[1] || "null");
+  assert.ok(Array.isArray(graph), `${path}: JSON-LD`);
+  const business = graph.find((node) => node["@id"] === `${origin}/#business`);
+  assert.equal(business.name, "AS YAPI PVC & Cam Kapı ve Pencere Sistemleri");
+  assert.deepEqual(business.telephone, ["+905323860057", "+905322713059"]);
+  assert.ok(!html.includes('"aggregateRating"') && !html.includes('"@type":"Review"'), "No invented ratings");
+  for (const match of html.matchAll(/href="tel:([^"]+)"/g)) {
+    assert.ok(["+905323860057", "+905322713059"].includes(match[1]), `${path}: phone`);
+  }
+  assert.ok(html.includes('href="tel:+905323860057"') && html.includes('href="tel:+905322713059"'), `${path}: both phones`);
+  for (const match of html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)) {
+    const url = new URL(decodeAttribute(match[1]));
+    assert.equal(url.pathname, "/905323860057");
+    assert.ok(url.searchParams.get("text")?.startsWith("Merhaba, AS YAPI'dan hizmetleriniz hakkında bilgi ve fiyat almak istiyorum."), `${path}: WhatsApp message`);
+  }
+  for (const image of html.matchAll(/<img\b[^>]*>/g)) {
+    assert.ok(/alt="[^"]+"/.test(image[0]), `${path}: image alt`);
+    assert.ok(/width="\d+"/.test(image[0]) && /height="\d+"/.test(image[0]), `${path}: image dimensions`);
+    const src = image[0].match(/src="([^"]+)"/)?.[1];
+    assert.ok(src?.startsWith("/images/uygulamalar/") && src.endsWith(".webp"), `${path}: real WebP asset`);
+    assert.ok((await stat(join("dist", src))).isFile(), `${path}: image exists`);
+  }
+  if (path !== "/") {
+    assert.ok(graph.some((node) => node["@type"] === "BreadcrumbList"), `${path}: breadcrumbs`);
+    assert.ok(graph.some((node) => node["@type"] === (path.startsWith("/rehber/") ? "Article" : "Service")), `${path}: page schema`);
+  }
+}
+for (const [path, html] of htmlByPath) {
+  for (const link of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+    if (!link[1].startsWith("/") && !link[1].startsWith("#")) continue;
+    const url = new URL(decodeAttribute(link[1]), `${origin}${path}`);
+    assert.ok(htmlByPath.has(url.pathname), `${path}: unknown route ${url.pathname}`);
+    if (url.hash) {
+      assert.ok(htmlByPath.get(url.pathname).includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), `${path}: broken anchor ${url.hash}`);
+    }
+  }
+}
+const notFound = await readFile("dist/404.html", "utf8");
+assert.ok(notFound.includes('content="noindex, follow"') && !notFound.includes('rel="canonical"'));
+assert.ok((await readFile("dist/robots.txt", "utf8")).includes(`${origin}/sitemap.xml`));
+console.log("SEO checks passed: 17 routes, unique metadata, canonical URLs, JSON-LD, both phones, WhatsApp, WebP assets, internal links, 404 and robots.");
+import { readFile, writeFile, mkdtemp, mkdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+import React from "react";
+import { renderToString } from "react-dom/server";
+
+const outDir = resolve("dist");
+const template = await readFile(join(outDir, "index.html"), "utf8");
+const temp = await mkdtemp(join(tmpdir(), "asyapi-prerender-"));
+const escape = (text) => String(text).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+async function compile(source, target, jsx = false) {
+  const code = await readFile(resolve(source), "utf8");
+  let result = ts.transpileModule(code, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: jsx ? ts.JsxEmit.ReactJSX : undefined },
+    fileName: source,
+  }).outputText;
+  if (jsx) {
+    result = result.replaceAll('from "./seo"', 'from "./seo.mjs"')
+      .replaceAll('from "./projects"', 'from "./projects.mjs"')
+      .replaceAll('from "react"', `from "${import.meta.resolve("react")}"`)
+      .replaceAll('from "react/jsx-runtime"', `from "${import.meta.resolve("react/jsx-runtime")}"`);
+  }
+  await writeFile(join(temp, target), result);
+}
+
+try {
+  await compile("src/seo.ts", "seo.mjs");
+  await compile("src/projects.ts", "projects.mjs");
+  await compile("src/App.tsx", "App.mjs", true);
+  const { default: App } = await import(pathToFileURL(join(temp, "App.mjs")));
+  const { home, pages, articles, SITE, structuredData } = await import(pathToFileURL(join(temp, "seo.mjs")));
+  const allPages = [home, ...pages, ...articles];
+  await writeFile(join(outDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allPages.map((page) => `  <url><loc>${escape(`${SITE}${page.path}`)}</loc></url>`).join("\n")}\n</urlset>\n`);
+
+  for (const page of allPages) {
+    const url = `${SITE}${page.path}`;
+    const rendered = renderToString(React.createElement(App, { path: page.path }));
+    const metadata = `
+    <title>${escape(page.title)}</title>
+    <meta name="description" content="${escape(page.description)}" />
+    <link rel="canonical" href="${escape(url)}" />
+    <meta property="og:type" content="${"sections" in page ? "article" : "website"}" />
+    <meta property="og:url" content="${escape(url)}" />
+    <meta property="og:title" content="${escape(page.title)}" />
+    <meta property="og:description" content="${escape(page.description)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escape(page.title)}" />
+    <meta name="twitter:description" content="${escape(page.description)}" />
+    <script type="application/ld+json">${JSON.stringify(structuredData(page)).replaceAll("<", "\\u003c")}</script>`;
+    const html = template
+      .replace(/\s*<title>[^<]*<\/title>/g, "")
+      .replace(/\s*<(?:meta|link)\b[^>]*\b(?:name|property|rel)="(?:description|canonical|og:type|og:url|og:title|og:description|twitter:card|twitter:title|twitter:description)"[^>]*>/g, "")
+      .replace("</head>", `${metadata}\n  </head>`)
+      .replace('<div id="root"></div>', `<div id="root">${rendered}</div>`);
+    const output = page.path === "/" ? join(outDir, "index.html") : join(outDir, `${page.path.slice(1)}.html`);
+    await mkdir(dirname(output), { recursive: true });
+    await writeFile(output, html);
+  }
+  const notFound = renderToString(React.createElement(App, { path: "/404" }));
+  await writeFile(join(outDir, "404.html"), template.replace(/<title>[^<]*<\/title>/, "<title>Sayfa Bulunamadı | AS YAPI</title>")
+    .replace(/\s*<meta name="description"[^>]*>/g, "")
+    .replace(/\s*<link rel="canonical"[^>]*>/g, "")
+    .replace(/\s*<meta (?:property="og:(?:url|title|description)"|name="twitter:(?:title|description)")[^>]*>/g, "")
+    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
+    .replace('<div id="root"></div>', `<div id="root">${notFound}</div>`));
+} finally {
+  await rm(temp, { recursive: true, force: true });
+}
+  },
+];
+
+const STATS = [
+  { value: "35+", label: "Yıllık Tecrübe" },
+  { value: "2.500+", label: "Tamamlanan Proje" },
+  { value: "7 Gün", label: "07:00–22:00" },
+  { value: "Çorlu", label: "Hizmet Merkezimiz" },
+];
+
+export default function App({ path = typeof window === "undefined" ? "/" : window.location.pathname }: { path?: string }) {
+  const normalizedPath = path === "/" ? "/" : path.replace(/\/$/, "");
+  const servicePage = getPage(normalizedPath);
+  const articlePage = getArticle(normalizedPath);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
+  const [formData, setFormData] = useState({ name: "", phone: "", service: "", message: "" });
+  const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [activePhone, setActivePhone] = useState<number | null>(null);
+
+  useEffect(() => {
+    const page = servicePage || articlePage || home;
+    if (normalizedPath !== "/" && !servicePage && !articlePage) {
+      document.title = "Sayfa Bulunamadı | AS YAPI";
+      document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+      document.querySelector('link[rel="canonical"]')?.remove();
+      return;
+    }
+    document.title = page.title;
+    const values: [string, string, string][] = [
+      ["meta", "name", "description"], ["link", "rel", "canonical"],
+      ["meta", "property", "og:url"], ["meta", "property", "og:title"],
+      ["meta", "property", "og:description"], ["meta", "name", "twitter:title"],
+      ["meta", "name", "twitter:description"],
+    ];
+    const content = [page.description, `${SITE}${page.path}`, `${SITE}${page.path}`, page.title, page.description, page.title, page.description];
+    values.forEach(([tag, attribute, key], index) => {
+      const element = document.querySelector(`${tag}[${attribute}="${key}"]`) || document.head.appendChild(document.createElement(tag));
+      element.setAttribute(attribute, key);
+      element.setAttribute(tag === "link" ? "href" : "content", content[index]);
+    });
+    if (!document.querySelector('script[type="application/ld+json"]')) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(structuredData(page));
+      document.head.appendChild(script);
+    }
+  }, [normalizedPath, servicePage, articlePage]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (activePhone === null) return;
+    const close = (e: MouseEvent) => {
+      if (!(e.target as Element).closest(".phone-popup")) setActivePhone(null);
+    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [activePhone]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("asyapi-contact-draft") || "null");
+      if (saved && ["name", "phone", "service", "message"].every((key) => typeof saved[key] === "string")) setFormData(saved);
+    } catch { /* Storage may be disabled. The form still works. */ }
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const phone = formData.phone.replace(/\D/g, "").replace(/^0090/, "").replace(/^90/, "").replace(/^0/, "");
+    if (!formData.name.trim() || !/^[2-5]\d{9}$/.test(phone)) {
+      setFormError("Lütfen adınızı ve geçerli bir Türkiye telefon numarası girin. Örnek: 0532 386 00 57.");
+      document.getElementById("contact-phone")?.focus();
+      return;
+    }
+    setFormError("");
+    try { localStorage.setItem("asyapi-contact-draft", JSON.stringify(formData)); } catch { /* Optional local draft only. */ }
+    const subject = encodeURIComponent(`AS YAPI - Yeni Keşif Talebi: ${formData.name}`);
+    const body = encodeURIComponent(
+      `Ad Soyad: ${formData.name}\nTelefon: ${formData.phone}\nHizmet: ${formData.service || "Belirtilmedi"}\n\nMesaj:\n${formData.message || "-"}`
+    );
+    window.location.href = `mailto:55asyapi@gmail.com?subject=${subject}&body=${body}`;
+    setSubmitted(true);
+
+[truncated: omitted lines 610-673 (4937 bytes, bytes 25566-30502)]
+
+                    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.117.553 4.103 1.522 5.827L.057 23.882l6.219-1.433A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.788 9.788 0 01-4.99-1.368l-.357-.212-3.696.852.88-3.574-.233-.369A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182S21.818 6.58 21.818 12 17.42 21.818 12 21.818z" />
+                          </svg>
+                          WhatsApp
+                        </a>
+                      </div>
+                      <div className="text-white text-sm font-semibold mt-2">{p.number}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <button
+            className="xl:hidden p-2 text-[#e85d14]"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Menü"
+            aria-expanded={menuOpen}
+          >
+            <div className={`w-6 h-0.5 bg-current transition-all duration-200 ${menuOpen ? "rotate-45 translate-y-1.5" : ""}`} />
+            <div className={`w-6 h-0.5 bg-current mt-1.5 transition-all duration-200 ${menuOpen ? "opacity-0" : ""}`} />
+            <div className={`w-6 h-0.5 bg-current mt-1.5 transition-all duration-200 ${menuOpen ? "-rotate-45 -translate-y-1.5" : ""}`} />
+          </button>
+        </div>
+
+        {menuOpen && (
+          <div className="xl:hidden bg-[#1a1f2e] border-t border-white/10 px-6 py-4 flex flex-col gap-4">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className="text-sm tracking-widest uppercase text-[#c8cdd8] hover:text-[#e85d14] transition-colors py-2 border-b border-white/5"
+              >
+                {link.label}
+              </a>
+            ))}
+            <a
+              href={`tel:${PRIMARY_PHONE}`}
+              className="bg-[#e85d14] text-[#0f1117] text-sm font-semibold px-5 py-3 uppercase tracking-wider text-center mt-2"
+            >
+              Ücretsiz Keşif
+            </a>
+          </div>
+        )}
+      </nav>
+
+      {/* ─── HERO ─── */}
+      <main>
+      <section
+        id="hero"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      >
+        <div className="absolute inset-0 hero-grid opacity-50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0f1117] via-[#0f1117]/90 to-[#1a1f2e]/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1117] via-transparent to-transparent" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-36 pb-20 grid lg:grid-cols-[1.1fr_0.9fr] items-center gap-12">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-3 mb-8">
+                        >
+                          <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                          </svg>
+                          Ara
+                        </a>
+                        <a
+                          href={whatsappUrl()}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex-1 bg-[#25d366]/10 border border-[#25d366]/30 text-[#25d366] text-xs py-2.5 px-3 flex items-center justify-center gap-2 hover:bg-[#25d366] hover:text-white transition-colors font-medium"
+                        >
+                          <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" /><path d="M12 0C5.373 0 0 5.373 0 12c0 2.117.553 4.103 1.522 5.827L.057 23.882l6.219-1.433A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.788 9.788 0 01-4.99-1.368l-.357-.212-3.696.852.88-3.574-.233-.369A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182S21.818 6.58 21.818 12 17.42 21.818 12 21.818z" />
+                          </svg>
+                          WhatsApp
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {/* Email */}
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 bg-[#e85d14]/15 flex items-center justify-center text-[#e85d14] flex-shrink-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                      <polyline points="22,6 12,13 2,6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-300 uppercase tracking-widest mb-1">E-posta</div>
+                    <a href="mailto:55asyapi@gmail.com" className="text-white font-medium hover:text-[#e85d14] transition-colors">55asyapi@gmail.com</a>
+                  </div>
+                </div>
+
+                {/* Address */}
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 bg-[#e85d14]/15 flex items-center justify-center text-[#e85d14] flex-shrink-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-300 uppercase tracking-widest mb-1">Adres</div>
+                    <div className="text-white font-medium">{CONTACT.address}</div>
+                    <a href={MAPS_URL} target="_blank" rel="noreferrer" className="inline-block text-[#e85d14] text-sm mt-2 hover:text-white">Google Haritalar'da yol tarifi alın →</a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border border-white/5 p-6 bg-[#1a1f2e]">
+                <div className="text-xs text-[#e85d14] uppercase tracking-widest mb-2">Çalışma Saatleri</div>
+                <div className="text-white font-medium">Haftanın 7 Günü</div>
+                <div className="text-slate-300 text-sm">07:00 – 22:00</div>
+              </div>
+            </div>
+
+            <div>
+              {submitted ? (
+                <div role="status" className="h-full flex items-center justify-center bg-[#1a1f2e] border border-[#e85d14]/30 p-12 text-center">
+                  <div>
+                    <div className="w-16 h-16 bg-[#e85d14] mx-auto mb-6 flex items-center justify-center">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" className="w-8 h-8">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+                    <h3 className="font-[Barlow_Condensed,sans-serif] font-700 text-3xl text-white uppercase mb-3">
+                      Talebiniz Hazırlandı
+                    </h3>
+                    <p className="text-slate-300">E-posta uygulamanıza geçiş istendi. Bu bildirim gönderim onayı değildir; talebinizi iletmek için açılan e-postayı gönderin. Form taslağı, tarayıcınız izin veriyorsa yalnızca bu cihazda saklanır.</p>
+                    <div className="flex flex-wrap justify-center gap-4 mt-5">
+                      <button type="button" onClick={() => setSubmitted(false)} className="min-h-11 border border-white/30 px-4">Forma dön</button>
+                      <a href={whatsappUrl(`Adım ${formData.name}. Telefon: ${formData.phone}. Hizmet: ${formData.service}. ${formData.message}`)} target="_blank" rel="noreferrer" className="min-h-11 inline-flex items-center px-4 bg-[#25d366] text-[#0f1117] font-semibold">WhatsApp ile ilet</a>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="bg-[#1a1f2e] p-8 border border-white/5 space-y-5">
+                  <h3 className="font-[Barlow_Condensed,sans-serif] font-700 text-2xl text-white uppercase mb-2">
+                    Ücretsiz Keşif Formu
+                  </h3>
+                  <p className="text-sm text-slate-300">Form, e-posta uygulamanızda bir talep hazırlar; otomatik gönderim yapmaz. Gönder düğmesine e-posta uygulamanızdan basmanız gerekir. Taslağınız yalnızca bu tarayıcıda saklanır.</p>
+                  {formError && <p id="contact-error" role="alert" className="text-sm text-red-200">{formError}</p>}
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Ad Soyad *</label>
+                      <input
+                        aria-label="Ad Soyad"
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="w-full bg-[#262c3e] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-[#e85d14] transition-colors"
+                        placeholder="Adınız Soyadınız"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Telefon *</label>
+                      <input
+                        id="contact-phone"
+                        aria-label="Telefon"
+                        aria-invalid={!!formError}
+                        aria-describedby={formError ? "contact-error" : "phone-help"}
+                        inputMode="tel"
+                        type="tel"
+                        name="phone"
+                        autoComplete="tel"
+                        required
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="w-full bg-[#262c3e] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-[#e85d14] transition-colors"
+                        placeholder="05XX XXX XX XX"
+                      />
+                      <p id="phone-help" className="text-sm text-slate-300 mt-2">Örnek: 0532 386 00 57 veya +90 532 386 00 57</p>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Hizmet</label>
+                    <select
+                      aria-label="Hizmet"
+                      name="service"
+                      value={formData.service}
+                      onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                      className="w-full bg-[#262c3e] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-[#e85d14] transition-colors"
+                    >
+                      <option value="">Hizmet Seçin</option>
+                      <option>Alüminyum Sistemler</option>
+                      <option>Kapı & Pencere Sistemleri</option>
+                      <option>Cam Balkon</option>
+                      <option>Cam Kapı</option>
+                      <option>Pimapen Tamiri</option>
+                      <option>Çelik Kapı</option>
+                      <option>Küpeşte Sistemleri</option>
+                      <option>Duşakabin</option>
+                      <option>Sineklik Sistemleri</option>
+                      <option>Diğer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Mesaj</label>
+                    <textarea
+                      aria-label="Mesaj"
+                      name="message"
+                      rows={4}
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      className="w-full bg-[#262c3e] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-[#e85d14] transition-colors resize-none"
+                      placeholder="Projeniz hakkında kısaca bilgi verin..."
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-[#e85d14] text-[#0f1117] font-semibold py-4 uppercase tracking-wider text-sm hover:bg-[#ff6b24] transition-colors duration-200"
+                  >
+                    Keşif Talebini E-postada Hazırla
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FOOTER ─── */}
+      </main>
+      <footer className="bg-[#0a0d13] border-t border-white/5 py-12">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-3 gap-10 mb-10">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-[#e85d14] flex items-center justify-center font-[Barlow_Condensed,sans-serif] font-900 text-white text-sm">
+                  AS
+                </div>
+                <div>
+                  <div className="font-[Barlow_Condensed,sans-serif] font-800 text-lg tracking-widest text-white">AS YAPI PVC & Cam Kapı ve Pencere Sistemleri</div>
+                  <div className="text-xs tracking-[0.2em] text-[#e85d14] uppercase">Çorlu / Tekirdağ</div>
+                </div>
+              </div>
+              <p className="text-slate-300 text-sm leading-relaxed">
+                Çorlu merkezli olarak cam balkon, PVC kapı pencere, duşakabin, sineklik, küpeşte, cam kapı ve alüminyum sistemleri için ölçü ve uygulama hizmeti sunuyoruz.
+              </p>
+            </div>
+
+            <div>
+              <div className="text-xs text-[#e85d14] uppercase tracking-widest mb-4">Hizmetler</div>
+              <ul className="space-y-2">
+                {pages.map((s) => (
+                  <li key={s.path}>
+                    <a href={s.path} className="text-slate-300 text-sm hover:text-white transition-colors">
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <div className="text-xs text-[#e85d14] uppercase tracking-widest mb-4">İletişim</div>
+              <div className="space-y-2 text-slate-300 text-sm">
+                <a href={`tel:${PRIMARY_PHONE}`} className="block hover:text-white transition-colors">{CONTACT.primary.number} · Ana hat</a>
+                <a href={`tel:${CONTACT.secondary.tel}`} className="block min-h-11">{CONTACT.secondary.number} · İkinci hat</a>
+                <a href={whatsappUrl()} target="_blank" rel="noreferrer" className="block min-h-11 text-[#25d366]">WhatsApp · {CONTACT.primary.number}</a>
+                <p>{CONTACT.address}</p>
+                <a href="mailto:55asyapi@gmail.com" className="block hover:text-white transition-colors">55asyapi@gmail.com</a>
+                <a href={MAPS_URL} target="_blank" rel="noreferrer" className="block hover:text-white transition-colors">Google Haritalar yol tarifi</a>
+                <div>Çorlu / Tekirdağ</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="text-slate-300 text-xs">© 2026 AS YAPI PVC & Cam Kapı ve Pencere Sistemleri. Tüm hakları saklıdır.</div>
+            <div className="text-slate-300 text-xs">www.asyapii.com</div>
+          </div>
+        </div>
+      </footer>
+      <MobileActions />
+    </div>
+  );
+}
+export const SITE = "https://www.asyapii.com";
+export const BUSINESS = "AS YAPI PVC & Cam Kapı ve Pencere Sistemleri";
+export const CONTACT = {
+  primary: { number: "0532 386 00 57", tel: "+905323860057", wa: "905323860057" },
+  secondary: { number: "0532 271 30 59", tel: "+905322713059" },
+  message: "Merhaba, AS YAPI'dan hizmetleriniz hakkında bilgi ve fiyat almak istiyorum.",
+  address: "Reşadiye Mah. Fevzi Çakmak Cad. Avcı Apt. No:71/7 Çorlu/Tekirdağ",
+};
+
+export type Page = {
+  path: string;
+  label: string;
+  h1: string;
+  title: string;
+  description: string;
+  intro: string;
+  details: string;
+  uses: string;
+  installation: string;
+  area: string;
+      { "@type": "ListItem", position: 2, name: "Rehber", item: `${SITE}/#rehber` },
+      { "@type": "ListItem", position: 3, name: page.label, item: url },
+    ] },
+  );
+  return graph;
+}
+User-agent: *
+Allow: /
+
+Sitemap: https://www.asyapii.com/sitemap.xml
+Options -MultiViews
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://www.asyapii.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} !^www\.asyapii\.com$ [NC]
+RewriteRule ^ https://www.asyapii.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteRule ^(cam-balkon|dusakabin|sineklik|pvc-kapi-pencere|pimapen-tamiri|cam-kapi|aluminyum-sistemleri|kupeste|celik-kapi)/$ /$1 [R=301,L]
+RewriteRule ^rehber/([a-z-]+)/$ /rehber/$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+([a-z-]+)\.html[?\s] [NC]
+RewriteRule ^(cam-balkon|dusakabin|sineklik|pvc-kapi-pencere|pimapen-tamiri|cam-kapi|aluminyum-sistemleri|kupeste|celik-kapi)\.html$ /$1 [R=301,L]
+RewriteRule ^(cam-balkon|dusakabin|sineklik|pvc-kapi-pencere|pimapen-tamiri|cam-kapi|aluminyum-sistemleri|kupeste|celik-kapi)/?$ $1.html [L]
+RewriteCond %{THE_REQUEST} \s/+rehber/([a-z-]+)\.html[?\s] [NC]
+RewriteRule ^rehber/([a-z-]+)\.html$ /rehber/$1 [R=301,L]
+RewriteRule ^rehber/(corlu-cam-balkon-yaptirirken|cam-balkon-avantajlari|corlu-dusakabin-secimi|pimapen-pencere-neden-kapanmaz|plise-sineklik-modelleri|pvc-pencere-ayari-bakimi|kupeste-sistemleri-kullanim-alanlari)/?$ rehber/$1.html [L]
+ErrorDocument 404 /404.html
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css
+  AddOutputFilterByType DEFLATE application/xml application/javascript
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/html "access plus 1 day"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options nosniff
+  Header always set X-Frame-Options SAMEORIGIN
+</IfModule>
+<!doctype html>
+<html lang="tr">
+  <head>
+    <!-- figma:head-start -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1117" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <title>Çorlu Cam Balkon, Duşakabin, Sineklik ve PVC Sistemleri | AS YAPI</title>
+    <!-- figma:head-end -->
+    <meta name="description" content="Çorlu cam balkon, duşakabin, sineklik, PVC kapı pencere, Pimapen tamiri ve alüminyum sistemleri. AS YAPI ile ücretsiz keşif ve ölçüm için hemen arayın!" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://www.asyapii.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="AS YAPI PVC &amp; Cam Kapı ve Pencere Sistemleri" />
+    <meta property="og:image" content="https://www.asyapii.com/images/uygulamalar/corlu-cam-balkon-surgulu-sistem.webp" />
+    <meta property="og:image:width" content="1470" />
+    <meta property="og:image:height" content="827" />
+    <meta property="og:image:alt" content="Çorlu'da AS YAPI tarafından uygulanan sürgülü cam balkon" />
+    <meta property="og:url" content="https://www.asyapii.com/" />
+    <meta property="og:title" content="Çorlu Cam Balkon, Duşakabin, Sineklik ve PVC Sistemleri | AS YAPI" />
+    <meta property="og:description" content="Çorlu cam balkon, duşakabin, sineklik, PVC kapı pencere, Pimapen tamiri ve alüminyum sistemleri. AS YAPI ile ücretsiz keşif ve ölçüm için hemen arayın!" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.asyapii.com/images/uygulamalar/corlu-cam-balkon-surgulu-sistem.webp" />
+    <meta name="twitter:title" content="Çorlu Cam Balkon, Duşakabin, Sineklik ve PVC Sistemleri | AS YAPI" />
+    <meta name="twitter:description" content="Çorlu cam balkon, duşakabin, sineklik, PVC kapı pencere, Pimapen tamiri ve alüminyum sistemleri. AS YAPI ile ücretsiz keşif ve ölçüm için hemen arayın!" />
+  </head>
+  <body>
+    <!-- figma:body-start -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- figma:body-end -->
+  </body>
+</html>
+SEO-DEPLOYMENT.md:31:  Saatler: haftanın 7 günü 07:00–22:00.
+src/App.tsx:10:  return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(CONTACT.message + (message ? ` ${message}` : ""))}`;
+src/App.tsx:28:        <div><p className="font-semibold text-white mb-2">{BUSINESS}</p><p>{CONTACT.address}</p><p className="mt-2">Haftanın 7 günü · 07:00–22:00</p></div>
+src/App.tsx:321:  { value: "7 Gün", label: "07:00–22:00" },
+src/App.tsx:332:  const [formData, setFormData] = useState({ name: "", phone: "", service: "", message: "" });
+src/App.tsx:375:      if (!(e.target as Element).closest(".phone-popup")) setActivePhone(null);
+src/App.tsx:384:      if (saved && ["name", "phone", "service", "message"].every((key) => typeof saved[key] === "string")) setFormData(saved);
+src/App.tsx:390:    const phone = formData.phone.replace(/\D/g, "").replace(/^0090/, "").replace(/^90/, "").replace(/^0/, "");
+src/App.tsx:391:    if (!formData.name.trim() || !/^[2-5]\d{9}$/.test(phone)) {
+src/App.tsx:393:      document.getElementById("contact-phone")?.focus();
+src/App.tsx:400:      `Ad Soyad: ${formData.name}\nTelefon: ${formData.phone}\nHizmet: ${formData.service || "Belirtilmedi"}\n\nMesaj:\n${formData.message || "-"}`
+src/App.tsx:440:            <div className="relative phone-popup">
+src/App.tsx:452:                <div className="absolute right-0 top-full mt-2 w-60 bg-[#1a1f2e] border border-white/10 shadow-xl z-50 phone-popup">
+src/App.tsx:826:                  <div key={p.wa} className="relative phone-popup">
+src/App.tsx:846:                      <div className="mt-2 ml-14 flex gap-2 phone-popup">
+src/App.tsx:905:                <div className="text-slate-300 text-sm">07:00 – 22:00</div>
+src/App.tsx:924:                      <a href={whatsappUrl(`Adım ${formData.name}. Telefon: ${formData.phone}. Hizmet: ${formData.service}. ${formData.message}`)} target="_blank" rel="noreferrer" className="min-h-11 inline-flex items-center px-4 bg-[#25d366] text-[#0f1117] font-semibold">WhatsApp ile ilet</a>
+src/App.tsx:953:                        id="contact-phone"
+src/App.tsx:956:                        aria-describedby={formError ? "contact-error" : "phone-help"}
+src/App.tsx:959:                        name="phone"
+src/App.tsx:962:                        value={formData.phone}
+src/App.tsx:963:                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+src/App.tsx:967:                      <p id="phone-help" className="text-sm text-slate-300 mt-2">Örnek: 0532 386 00 57 veya +90 532 386 00 57</p>
+src/seo.ts:330:    name: BUSINESS, url: `${SITE}/`, telephone: [CONTACT.primary.tel, CONTACT.secondary.tel], email: "55asyapi@gmail.com",
+src/seo.ts:331:    contactPoint: { "@type": "ContactPoint", telephone: CONTACT.primary.tel, contactType: "customer service", availableLanguage: "Turkish", areaServed: "Çorlu" },
+src/seo.ts:334:    openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:00", closes: "22:00" },
+1.1M	node_modules/react-dom/cjs/react-dom-client.development.js
+528K	node_modules/react-dom/cjs/react-dom-client.production.js
+
+--- stderr ---
+
+
+Use `read` on the stdout/stderr paths above for the full output.

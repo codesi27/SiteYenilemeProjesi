@@ -32,15 +32,17 @@ try {
   await compile("src/App.tsx", "App.mjs", true);
   const { default: App } = await import(pathToFileURL(join(temp, "App.mjs")));
   const { home, pages, articles, SITE, structuredData } = await import(pathToFileURL(join(temp, "seo.mjs")));
+  const allPages = [home, ...pages, ...articles];
+  await writeFile(join(outDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allPages.map((page) => `  <url><loc>${escape(`${SITE}${page.path}`)}</loc></url>`).join("\n")}\n</urlset>\n`);
 
-  for (const page of [home, ...pages, ...articles]) {
+  for (const page of allPages) {
     const url = `${SITE}${page.path}`;
     const rendered = renderToString(React.createElement(App, { path: page.path }));
     const metadata = `
     <title>${escape(page.title)}</title>
     <meta name="description" content="${escape(page.description)}" />
     <link rel="canonical" href="${escape(url)}" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="${"sections" in page ? "article" : "website"}" />
     <meta property="og:url" content="${escape(url)}" />
     <meta property="og:title" content="${escape(page.title)}" />
     <meta property="og:description" content="${escape(page.description)}" />

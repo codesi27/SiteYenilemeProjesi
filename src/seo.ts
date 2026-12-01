@@ -1,5 +1,23 @@
 export const SITE = "https://www.asyapii.com";
-export const BUSINESS = "AS YAPI PVC & Cam Balkon Sistemleri";
+export const BUSINESS = "AS YAPI PVC & Cam Kapı ve Pencere Sistemleri";
+export const HOURS = {
+  days: "Pazartesi – Pazar",
+  display: "07.00 – 24.00",
+  opens: "07:00",
+  // Midnight at the end of the working day (next calendar day).
+  closes: "00:00",
+};
+export const CONTACT = {
+  primary: { number: "0532 386 00 57", tel: "+905323860057", wa: "905323860057" },
+  secondary: { number: "0532 271 30 59", tel: "+905322713059" },
+  message: "Merhaba, AS YAPI'dan hizmetleriniz hakkında bilgi ve fiyat almak istiyorum.",
+  address: "Reşadiye Mah. Fevzi Çakmak Cad. Avcı Apt. No:71/7 Çorlu/Tekirdağ",
+};
+
+export function isValidContactPhone(value: string) {
+  const phone = value.replace(/[\s()+.-]/g, "").replace(/^(0090|90|0)/, "");
+  return /^[2-5]\d{9}$/.test(phone);
+}
 
 export type Page = {
   path: string;
@@ -30,7 +48,7 @@ export type Article = {
 export const home = {
   path: "/",
   title: "Çorlu Cam Balkon, Duşakabin, Sineklik ve PVC Sistemleri | AS YAPI",
-  description: "Çorlu'da cam balkon, PVC kapı pencere, duşakabin ve sineklik çözümleri. Ölçü, montaj ve ücretsiz keşif için iletişime geçin. Tekirdağ ve çevresine hizmet.",
+  description: "Çorlu cam balkon, duşakabin, sineklik, PVC kapı pencere, Pimapen tamiri ve alüminyum sistemleri. AS YAPI ile ücretsiz keşif ve ölçüm için hemen arayın!",
   faq: [
     { question: "Çorlu'da cam balkon için keşif yapıyor musunuz?", answer: "Evet, Çorlu'da ölçü ve uygulama için ücretsiz keşif talep edebilirsiniz." },
     { question: "Pimapen tamiri ve PVC pencere ayarı yapıyor musunuz?", answer: "Evet, PVC pencere ve kapılarda ayar, bakım ve onarım için bize ulaşabilirsiniz." },
@@ -71,7 +89,7 @@ export const pages: Page[] = [
   {
     path: "/sineklik", label: "Sineklik", h1: "Çorlu Sineklik Sistemleri",
     title: "Çorlu Sineklik Sistemleri ve Montajı | AS YAPI",
-    description: "Çorlu sineklik çözümlerinde pencere ve kapılara uygun ölçüye özel seçenekler. Sineklik montajı, fiyat ve ücretsiz keşif için AS YAPI ile görüşün.",
+    description: "Çorlu sineklik ve plise sineklik sistemleri: kapı ve pencerelere özel ölçü, model seçimi ve montaj. Ücretsiz keşif ve fiyat bilgisi için AS YAPI'yı arayın.",
     intro: "Çorlu sineklik uygulamalarında pencere ve kapının kullanımına uygun ölçüye özel sineklik seçimi yapıyoruz.",
     details: "Pencere sinekliği ve kapı sinekliği için plise, rulo, sürgülü veya sabit seçenekler açıklığın boyutuna ve açılma yönüne göre değerlendirilebilir.",
     uses: "Ev ve iş yerlerinde sık açılan balkon kapıları, pencereler ve farklı doğrama tipleri için uygundur.",
@@ -99,7 +117,7 @@ export const pages: Page[] = [
   {
     path: "/pimapen-tamiri", label: "Pimapen Tamiri", h1: "Çorlu Pimapen Tamiri ve PVC Pencere Ayarı",
     title: "Çorlu Pimapen Tamiri ve PVC Pencere Ayarı | AS YAPI",
-    description: "Çorlu Pimapen tamiri ve PVC pencere ayarı için pencere kolu, menteşe, kilit ve açılma kapanma sorunlarını inceleyelim. Bakım ve onarım için arayın.",
+    description: "Çorlu Pimapen tamiri, PVC pencere tamiri ve pencere ayarı. Kol, menteşe, kilit ve kapanma sorunlarında yerinde değerlendirme için AS YAPI'yı arayın.",
     intro: "Çorlu Pimapen tamiri taleplerinde pencerenin zor açılması, tam kapanmaması veya kol ve kilit sorunları gibi belirtileri değerlendiriyoruz.",
     details: "PVC pencere ayarı, menteşe, pencere kolu ve kilit mekanizması kontrolleri açılma/kapanma sorunlarının kaynağını belirlemeye yardımcı olur. Gerekli bakım ve onarım işlemleri mevcut doğramanın durumuna göre planlanır; her sorunda pencereyi değiştirmek gerekmez.",
     uses: "Konut ve iş yerlerindeki PVC pencere ve kapılarda zamanla oluşan kullanım ve mekanizma sorunları için değerlendirme yapılabilir.",
@@ -159,6 +177,54 @@ export const pages: Page[] = [
     related: ["/pvc-kapi-pencere", "/cam-kapi"],
   },
 ];
+
+export const serviceGuidance: Record<string, { benefit: string; preparation: string; care: string }> = {
+  "/cam-balkon": {
+    benefit: "Şeffaf paneller gün ışığını korurken rüzgâr ve yağışın doğrudan etkisini azaltmaya yardımcı olur. Isı yalıtımı cam ve profil yapısına bağlıdır; her cam balkon ısıcamlı bir doğramayla aynı performansı vermez.",
+    preparation: "Balkon cephesi, korkuluk ve tavan bağlantıları, su tahliyesi ve panellerin toplanacağı bölüm incelenir. Apartman yönetimi ve gerekli izin koşullarını uygulamadan önce netleştirin.",
+    care: "Rayları yumuşak bir fırçayla temiz tutun. Paneller takılıyorsa zorlamayın; kilit ve tekerleklerin kontrolünü isteyin.",
+  },
+  "/dusakabin": {
+    benefit: "Duş alanını ayırmak suyun banyonun diğer bölümlerine yayılmasını azaltır. Sürgülü kapılar açılım alanını korurken sabit paneller daha az hareketli parça ile sade kullanım sunar.",
+    preparation: "Duş teknesi veya zemin eğimi, duvarların dikliği ve lavabo gibi yakın donanımlar kontrol edilir. Kapı açıldığında rahat bir geçiş bırakılması planlanır.",
+    care: "Camı ve fitilleri aşındırıcı olmayan ürünlerle temizleyin. Silikonun kullanım öncesi kürlenme süresini montaj ekibinden öğrenin; su kaçağı varsa bağlantıları kontrol ettirin.",
+  },
+  "/sineklik": {
+    benefit: "Pencereyi havalandırırken böcek girişini azaltır. Çorlu plise sineklik taleplerinde yana toplanan yapı balkon kapıları için değerlendirilebilir; sabit modeller erişimi kolay açıklıklarda pratik olabilir.",
+    preparation: "Doğramanın iç ve dış ölçüsü, pencere kolunun konumu, panjur ve kapı açılımı birlikte kontrol edilir. Tül ve çerçeve tercihleri kullanım yoğunluğuna göre belirlenir.",
+    care: "Tülü nazikçe temizleyin, raylarda biriken tozu alın. Sineklik çocuk veya evcil hayvanlar için düşmeye karşı güvenlik bariyeri değildir.",
+  },
+  "/pvc-kapi-pencere": {
+    benefit: "Uygun cam, profil ve montaj birlikte seçildiğinde ısı ve ses geçişini azaltmaya yardımcı olur. Tek veya çift açılım seçenekleri havalandırma alışkanlığına göre planlanır.",
+    preparation: "Mevcut kasa, duvar bağlantıları, denizlik ve su tahliye yönü incelenir. Eski doğramanın sökümü ve duvar onarımının teklif kapsamına girip girmediği netleştirilir.",
+    care: "Fitilleri ve tahliye kanallarını temiz tutun. Kanat sürtüyor veya kol zorlanıyorsa doğramayı değiştirmeden önce pencere ayarı için değerlendirme isteyin.",
+  },
+  "/pimapen-tamiri": {
+    benefit: "Arızanın doğru tespiti, çalışır durumdaki doğramayı gereksiz yere değiştirmeden kullanmaya devam etmenize yardımcı olabilir. Onarılabilirlik mekanizmanın ve profilin durumuna bağlıdır.",
+    preparation: "Çorlu PVC pencere tamiri için ararken sürtme, hava alma veya kapanmama belirtisini anlatın. Kol ve menteşenin fotoğrafı parça ön değerlendirmesini kolaylaştırır; kesin işlem yerinde belirlenir.",
+    care: "Kapanmayan kanadı veya zor dönen kolu bastırmayın. Ayar sonrası açılım ve kilitleme denenir; parça değişimi gerekiyorsa kapsamı ve bedeli önceden netleştirilir.",
+  },
+  "/cam-kapi": {
+    benefit: "Cam kapılar gün ışığı ve görsel süreklilik sağlarken alanları ayırır. Sürgülü sistemler kapı kanadının açılım alanını azaltabilir; menteşeli sistemlerde geçiş genişliği önemlidir.",
+    preparation: "Cam tipi ve kalınlığı, kapı ölçüsü ve donanım bir arada değerlendirilir. Zemin, üst bağlantı ve duvarın taşıma koşulları görülmeden kesin sistem seçilmez.",
+    care: "Bağlantı elemanlarını gevşeme açısından kontrol ettirin. Cam kenarında hasar veya kapı hareketinde takılma görülürse kullanımı durdurup destek alın.",
+  },
+  "/aluminyum-sistemleri": {
+    benefit: "Farklı profil ve açılım seçenekleri konut ve ticari alanların ölçülerine uyarlanabilir. Isı yalıtımı gereken hacimlerde ısı bariyerli profil ve uygun cam kombinasyonu ayrıca değerlendirilir.",
+    preparation: "Açıklık genişliği, cephe yönü, yağmur tahliyesi ve bağlantı yüzeyleri incelenir. Profil, cam ve aksesuar özelliklerinin teklifte ayrı ayrı belirtilmesini isteyin.",
+    care: "Yüzeyleri aşındırmadan temizleyin ve tahliye yollarını kapatmayın. Hareketli kanatların ayarı ve bağlantıları kullanım sıklığına göre kontrol edilmelidir.",
+  },
+  "/kupeste": {
+    benefit: "Küpeşte ve korkuluklar balkon, teras ve merdiven kenarlarında sınır ve tutunma alanı oluşturur. Güvenlik yalnızca malzemeye değil, uygun ölçü ve sağlam bağlantıya da bağlıdır.",
+    preparation: "Zemin dayanımı, kenar mesafeleri, bağlantı şekli ve kullanım koşulları yerinde incelenir. Yükseklik ve açıklıklar ilgili yapı koşulları ve güvenlik gereksinimlerine göre belirlenmelidir.",
+    care: "Gevşeme, sallanma veya cam hasarı varsa bölümü kullanmadan kontrol isteyin. Dış ortamda bağlantı noktaları ve yüzeyler düzenli gözden geçirilmelidir.",
+  },
+  "/celik-kapi": {
+    benefit: "Uygun kasa ve kilit donanımıyla girişin kullanım ihtiyaçlarına cevap verir. Güvenlik düzeyi ürünün belgeli özelliklerine ve montaja bağlıdır; yalnızca kapı görünümünden anlaşılmaz.",
+    preparation: "Duvar kalınlığı, mevcut kasa, net geçiş genişliği ve kapı açılım yönü ölçülür. Kilit, aksesuar, söküm ve montaj kapsamını teklif aşamasında netleştirin.",
+    care: "Anahtar ve kilidi zorlamayın. Kapı kasaya sürtüyor veya kilit tam oturmuyorsa menteşe ve karşılıkların kontrolünü isteyin.",
+  },
+};
 
 export const articles: Article[] = [
   {
@@ -272,12 +338,13 @@ export function getArticle(path: string) {
 export function structuredData(page: Page | Article | typeof home) {
   const url = `${SITE}${page.path === "/" ? "/" : page.path}`;
   const business = {
-    "@context": "https://schema.org", "@type": ["HomeAndConstructionBusiness", "LocalBusiness"], "@id": `${SITE}/#business`,
-    name: BUSINESS, url: `${SITE}/`, telephone: ["+905322713059", "+905323860057"], email: "55asyapi@gmail.com",
+    "@context": "https://schema.org", "@type": ["HomeAndConstructionBusiness", "LocalBusiness", "Organization"], "@id": `${SITE}/#business`,
+    name: BUSINESS, url: `${SITE}/`, telephone: [CONTACT.primary.tel, CONTACT.secondary.tel], email: "55asyapi@gmail.com",
+    contactPoint: { "@type": "ContactPoint", telephone: CONTACT.primary.tel, contactType: "customer service", availableLanguage: "Turkish", areaServed: "Çorlu" },
     image: `${SITE}/images/uygulamalar/corlu-cam-balkon-surgulu-sistem.webp`,
     address: { "@type": "PostalAddress", streetAddress: "Reşadiye Mah. Fevzi Çakmak Cad. Avcı Apt. No:71/7", addressLocality: "Çorlu", addressRegion: "Tekirdağ", addressCountry: "TR" },
-    openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:00", closes: "22:00" },
-    areaServed: ["Çorlu", "Tekirdağ"],
+    openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: HOURS.opens, closes: HOURS.closes },
+    areaServed: { "@type": "City", name: "Çorlu" },
   };
   const graph: object[] = [business, { "@context": "https://schema.org", "@type": "WebSite", name: BUSINESS, url: `${SITE}/`, inLanguage: "tr-TR" }];
   if ("faq" in page) graph.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: page.faq.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) });
