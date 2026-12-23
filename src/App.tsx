@@ -55,6 +55,7 @@ function MobileActions() {
 
 function ServicePage({ page }: { page: Page }) {
   const serviceImages = getServiceImages(page.path);
+  const relatedArticles = articles.filter((article) => article.related.includes(page.path));
   return (
     <div className="min-h-screen overflow-x-hidden [&_a]:focus-visible:ring-2 [&_button]:focus-visible:ring-2 [&_a]:min-h-11 [&_button]:min-h-11 bg-[#0f1117] text-white font-[Outfit,sans-serif] pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <nav className="bg-[#0f1117] border-b border-white/10">
@@ -102,6 +103,12 @@ function ServicePage({ page }: { page: Page }) {
                   { title: "Kullanım ve bakımda nelere dikkat edilmeli?", text: serviceGuidance[page.path].care },
                 ].map((item) => <div key={item.title}><h3 className="font-[Barlow_Condensed,sans-serif] text-2xl font-bold mb-2">{item.title}</h3><p className="text-slate-300 leading-8">{item.text}</p></div>)}
               </section>
+              {page.path === "/aluminyum-sistemleri" && (
+                <section aria-labelledby="kis-bahcesi">
+                  <h2 id="kis-bahcesi" className="font-[Barlow_Condensed,sans-serif] font-800 text-4xl uppercase mb-4">Çorlu’da kış bahçesi uygulamaları</h2>
+                  <p className="text-[#c8cdd8] leading-8">Terası veya bahçeye açılan oturma alanını kapatmayı düşünüyorsanız, önce alanı hangi mevsimlerde kullanmak istediğinizi belirleyin. Alüminyum kış bahçesinde cam seçimi, havalandırma, çatı bağlantısı ve yağmur tahliyesi birlikte planlanır. Isıtılan bir alan düşünüyorsanız bunu keşifte paylaşın; cam ve profil seçimi kullanım amacına göre değişir.</p>
+                </section>
+              )}
               <div><h2 className="font-[Barlow_Condensed,sans-serif] font-800 text-4xl uppercase mb-4">Hizmet bölgesi</h2><p className="text-[#c8cdd8] leading-8">{page.area}</p></div>
               {serviceImages.length > 0 && (
                 <section aria-labelledby="uygulama-fotograflari">
@@ -124,7 +131,7 @@ function ServicePage({ page }: { page: Page }) {
               <p className="text-slate-300 text-sm leading-relaxed mb-6">Çorlu'da yapınıza uygun çözüm için ölçü ve fiyat bilgisi alın.</p>
               <a href={`tel:${PRIMARY_PHONE}`} className="block bg-[#e85d14] text-[#0f1117] text-center font-semibold uppercase text-sm tracking-wider px-5 py-4 mb-3 hover:bg-[#ff6b24]">{CONTACT.primary.number} · Ara</a>
               <a href={whatsappUrl()} target="_blank" rel="noreferrer" className="block bg-[#116b36] text-center font-semibold uppercase text-sm tracking-wider px-5 py-4 mb-3 hover:bg-[#116b36]">WhatsApp ile teklif al</a>
-              <a href="/#iletisim" className="block border border-white/30 text-center font-semibold uppercase text-sm tracking-wider px-5 py-4 hover:border-[#e85d14]">Keşif formuna git</a>
+              <a href={`/?hizmet=${page.path.slice(1)}#iletisim`} className="block border border-white/30 text-center font-semibold uppercase text-sm tracking-wider px-5 py-4 hover:border-[#e85d14]">Keşif formuna git</a>
             </aside>
           </div>
         </section>
@@ -145,6 +152,14 @@ function ServicePage({ page }: { page: Page }) {
             const related = getPage(path)!;
             return <a key={path} href={path} className="border border-white/20 px-5 py-3 text-[#c8cdd8] hover:border-[#e85d14] hover:text-white">{related.label} hakkında bilgi alın →</a>;
           })}</div>
+          {relatedArticles.length > 0 && (
+            <div className="mt-10">
+              <h2 className="font-[Barlow_Condensed,sans-serif] font-800 text-4xl uppercase mb-4">İlgili rehberler</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {relatedArticles.map((article) => <li key={article.path}><a href={article.path} className="inline-flex items-center min-h-11 underline underline-offset-4 text-slate-300 hover:text-white">{article.label}</a></li>)}
+              </ul>
+            </div>
+          )}
         </section>
       </main>
       <ContactFooter />
@@ -182,7 +197,7 @@ function ArticlePage({ article }: { article: Article }) {
             ))}
             <aside className="bg-[#1a1f2e] border-l-4 border-[#e85d14] p-7">
               <h2 className="font-[Barlow_Condensed,sans-serif] font-800 text-3xl uppercase mb-3">Yerinde değerlendirme isteyin</h2>
-              <p className="text-[#c8cdd8] mb-5">Çorlu ve hizmet verdiğimiz çevre ilçelerde ölçü, sistem seçimi ve teklif için AS YAPI ile iletişime geçin.</p>
+              <p className="text-[#c8cdd8] mb-5">Çorlu’da ölçü, sistem seçimi ve teklif için AS YAPI ile iletişime geçin. Çorlu dışındaysanız konumunuzu paylaşarak uygunluğu sorabilirsiniz.</p>
               <div className="flex flex-wrap gap-3"><a href={`tel:${PRIMARY_PHONE}`} className="bg-[#e85d14] text-[#0f1117] px-6 py-3 font-semibold">Telefonla Ara</a><a href={whatsappUrl()} target="_blank" rel="noreferrer" className="bg-[#116b36] px-6 py-3 font-semibold">WhatsApp</a></div>
             </aside>
             <section>
@@ -320,15 +335,27 @@ const SERVICES = [
   },
 ];
 
+const SERVICE_OPTIONS = [
+  { path: "aluminyum-sistemleri", label: "Alüminyum Sistemler" },
+  { path: "pvc-kapi-pencere", label: "Kapı & Pencere Sistemleri" },
+  { path: "cam-balkon", label: "Cam Balkon" },
+  { path: "cam-kapi", label: "Cam Kapı" },
+  { path: "pimapen-tamiri", label: "Pimapen Tamiri" },
+  { path: "celik-kapi", label: "Çelik Kapı" },
+  { path: "kupeste", label: "Küpeşte Sistemleri" },
+  { path: "dusakabin", label: "Duşakabin" },
+  { path: "sineklik", label: "Sineklik Sistemleri" },
+];
+
 const STATS = [
   { value: "35+", label: "Yıllık Tecrübe" },
-  { value: "2.500+", label: "Tamamlanan Proje" },
+  { value: "Yerinde", label: "Ücretsiz Keşif" },
   { value: "7 Gün", label: HOURS.display },
   { value: "Çorlu", label: "Hizmet Merkezimiz" },
 ];
 
 export default function App({ path = typeof window === "undefined" ? "/" : window.location.pathname }: { path?: string }) {
-  const normalizedPath = path === "/" ? "/" : path.replace(/\/$/, "");
+  const normalizedPath = path === "/" || path === "/index.html" ? "/" : path.replace(/\/$/, "").replace(/\.html$/, "");
   const servicePage = getPage(normalizedPath);
   const articlePage = getArticle(normalizedPath);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -390,11 +417,20 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
   }, [activePhone]);
 
   useEffect(() => {
+    if (normalizedPath !== "/") return;
+    let savedDraft: Record<string, unknown> | null = null;
     try {
       const saved = JSON.parse(localStorage.getItem("asyapi-contact-draft") || "null");
-      if (saved && ["name", "phone", "service", "message"].every((key) => typeof saved[key] === "string")) setFormData(saved);
+      if (saved && ["name", "phone", "service", "message"].every((key) => typeof saved[key] === "string")) savedDraft = saved;
     } catch { /* Storage may be disabled. The form still works. */ }
-  }, []);
+    const service = SERVICE_OPTIONS.find(({ path }) => path === new URLSearchParams(window.location.search).get("hizmet"))?.label;
+    if (savedDraft || service) {
+      setFormData({
+        name: String(savedDraft?.name ?? ""), phone: String(savedDraft?.phone ?? ""),
+        service: service ?? String(savedDraft?.service ?? ""), message: String(savedDraft?.message ?? ""),
+      });
+    }
+  }, [normalizedPath]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -693,7 +729,7 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
                 AS YAPI PVC & Cam Kapı ve Pencere Sistemleri<br />Hakkında
               </h2>
               <p className="text-slate-300 leading-relaxed mb-6">
-                AS YAPI, 35 yılı aşkın tecrübesiyle Çorlu merkezli olarak yapı sistemleri üzerine çalışır. 2.500'den fazla tamamlanan proje deneyimini ölçü, sistem seçimi ve montaj süreçlerine taşır. Tekirdağ çevresindeki konumunuz için telefon veya WhatsApp üzerinden bilgi alabilirsiniz.
+                AS YAPI, 35 yılı aşkın tecrübesiyle Çorlu’da ölçü, sistem seçimi ve montaj hizmetleri sunar. Çorlu dışındaysanız konumunuzun uygunluğunu telefon veya WhatsApp üzerinden sorabilirsiniz.
               </p>
               <p className="text-slate-300 leading-relaxed mb-10">
                 Alüminyum sistemlerden cam balkona, küpeşteden duşakabine, sineklikten cam kapıya kadar geniş ürün yelpazemizle hizmetinizdeyiz. Her projede müşteri memnuniyetini ve uzun ömürlü kaliteyi ön planda tutuyoruz.
@@ -729,19 +765,19 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
           <h2 className="font-[Barlow_Condensed,sans-serif] font-800 text-5xl md:text-6xl uppercase text-white mb-5">
             Uygulama Galerisi
           </h2>
-          <p className="text-slate-300 leading-7 max-w-3xl mb-10">Cam balkon, duşakabin, PVC kapı pencere, sineklik ve alüminyum sistemlerinden seçilmiş gerçek AS YAPI uygulamaları.</p>
+          <p className="text-slate-300 leading-7 max-w-3xl mb-10">Cam balkon, duşakabin, PVC kapı ve pencere, sineklik, cam kapı ve kış bahçesinden seçilmiş gerçek AS YAPI uygulamaları.</p>
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
             {projectImages.map((image) => (
               <figure key={image.src} className="break-inside-avoid mb-4 bg-[#1a1f2e] border border-white/5 overflow-hidden group">
                 <ProjectPhoto src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" className="w-full h-auto group-hover:opacity-90 transition-opacity" />
                 <figcaption className="px-4 py-3 flex items-center justify-between gap-4">
-                  <span className="text-sm text-[#c8cdd8]">{image.label}</span>
+                  <a href={`${image.services[0]}#uygulama-fotograflari`} className="inline-flex items-center text-sm text-[#c8cdd8] underline underline-offset-4 hover:text-white">{image.label}</a>
                   <span className="text-xs text-[#e85d14] uppercase tracking-widest">Gerçek Uygulama</span>
                 </figcaption>
               </figure>
             ))}
           </div>
-          <div className="mt-10 text-center"><a href="#iletisim" className="inline-block bg-[#e85d14] px-8 py-4 uppercase text-sm font-semibold tracking-wider hover:bg-[#ff6b24]">Benzer bir uygulama için teklif alın</a></div>
+          <div className="mt-10 text-center"><a href="#iletisim" className="inline-block bg-[#e85d14] px-8 py-4 uppercase text-[#0f1117] text-sm font-semibold tracking-wider hover:bg-[#ff6b24]">Benzer bir uygulama için teklif alın</a></div>
         </div>
       </section>
 
@@ -987,31 +1023,23 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Hizmet</label>
+                    <label htmlFor="contact-service" className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Hizmet</label>
                     <select
-                      aria-label="Hizmet"
+                      id="contact-service"
                       name="service"
                       value={formData.service}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                       className="w-full bg-[#262c3e] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-[#e85d14] transition-colors"
                     >
                       <option value="">Hizmet Seçin</option>
-                      <option>Alüminyum Sistemler</option>
-                      <option>Kapı & Pencere Sistemleri</option>
-                      <option>Cam Balkon</option>
-                      <option>Cam Kapı</option>
-                      <option>Pimapen Tamiri</option>
-                      <option>Çelik Kapı</option>
-                      <option>Küpeşte Sistemleri</option>
-                      <option>Duşakabin</option>
-                      <option>Sineklik Sistemleri</option>
+                      {SERVICE_OPTIONS.map(({ path, label }) => <option key={path}>{label}</option>)}
                       <option>Diğer</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Mesaj</label>
+                    <label htmlFor="contact-message" className="text-sm text-slate-300 uppercase tracking-widest block mb-2">Mesaj</label>
                     <textarea
-                      aria-label="Mesaj"
+                      id="contact-message"
                       name="message"
                       rows={4}
                       value={formData.message}

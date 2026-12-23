@@ -70,6 +70,7 @@ export const pages: Page[] = [
       { question: "Cam balkon ölçüsü nasıl alınır?", answer: "Açıklık, yükseklik ve montaj yüzeyi yerinde incelenir. Doğru sistem ve fiyat için ücretsiz keşif isteyebilirsiniz." },
       { question: "Katlanır ve sürgülü cam balkon arasında nasıl seçim yapılır?", answer: "Açılmasını istediğiniz alan, ray düzeni ve kullanım alışkanlığınıza göre seçim yapılır; keşifte seçenekleri birlikte değerlendiririz." },
       { question: "Cam balkon fiyatını neler etkiler?", answer: "Ölçüler, cam ve profil tercihi, sistem türü ve montaj koşulları fiyatı etkiler. Teklif için ölçü alınması gerekir." },
+      { question: "Cam balkon yaptırmadan önce apartman yönetimine danışmalı mıyım?", answer: "Bina cephesini etkileyebileceği için keşiften önce apartman yönetiminin kurallarını ve gerekli izinleri kontrol edin." },
     ], related: ["/sineklik", "/aluminyum-sistemleri"],
   },
   {
@@ -84,11 +85,12 @@ export const pages: Page[] = [
     faq: [
       { question: "Duşakabin özel ölçü yapılabilir mi?", answer: "Evet, banyonuzun ölçüsüne uygun seçenekler için yerinde ölçü alınabilir." },
       { question: "Hangi duşakabin açılımı banyoma uygundur?", answer: "Kullanılabilir giriş alanına göre sabit, sürgülü veya katlanır seçenekler değerlendirilebilir." },
+      { question: "Duş teknesi olmadan duşakabin takılabilir mi?", answer: "Zemine doğrudan montaj bazı banyolarda mümkündür. Giderin konumu, zemin eğimi ve su yalıtımı yerinde değerlendirilmeden karar verilmemelidir." },
     ], related: ["/cam-kapi", "/pvc-kapi-pencere"],
   },
   {
     path: "/sineklik", label: "Sineklik", h1: "Çorlu Sineklik Sistemleri",
-    title: "Çorlu Sineklik Sistemleri ve Montajı | AS YAPI",
+    title: "Çorlu Sineklik ve Plise Sineklik Montajı | AS YAPI",
     description: "Çorlu sineklik ve plise sineklik sistemleri: kapı ve pencerelere özel ölçü, model seçimi ve montaj. Ücretsiz keşif ve fiyat bilgisi için AS YAPI'yı arayın.",
     intro: "Çorlu sineklik uygulamalarında pencere ve kapının kullanımına uygun ölçüye özel sineklik seçimi yapıyoruz.",
     details: "Pencere sinekliği ve kapı sinekliği için plise, rulo, sürgülü veya sabit seçenekler açıklığın boyutuna ve açılma yönüne göre değerlendirilebilir.",
@@ -98,12 +100,13 @@ export const pages: Page[] = [
     faq: [
       { question: "Pencere ve kapılar için sineklik yapılabilir mi?", answer: "Evet, pencere ve kapının tipine göre uygun ölçü ve sistem belirlenebilir." },
       { question: "Hangi sineklik modeli uygundur?", answer: "Açıklığın ölçüsü ve kullanım sıklığına göre plise, rulo, sürgülü veya sabit seçenekler değerlendirilir." },
+      { question: "Balkon kapısına plise sineklik takılabilir mi?", answer: "Kapı açıklığı ve ray için yeterli montaj alanı varsa uygulanabilir. Eşik, kapı kolu ve varsa panjur da ölçüm sırasında kontrol edilir." },
     ], related: ["/cam-balkon", "/pvc-kapi-pencere"],
   },
   {
     path: "/pvc-kapi-pencere", label: "PVC Kapı ve Pencere", h1: "Çorlu PVC Kapı ve Pencere Sistemleri",
     title: "Çorlu PVC Kapı ve Pencere Sistemleri | AS YAPI",
-    description: "Çorlu'da PVC pencere ve kapı sistemleri, ölçü ve montaj. Isı ve ses yalıtımı ihtiyaçlarınız ile Pimapen tamiri ve pencere ayarı için bize ulaşın.",
+    description: "Çorlu’da PVC kapı ve pencere için yerinde ölçü ve montaj. Cam, profil ve açılım seçeneklerini karşılaştırmak için AS YAPI’dan ücretsiz keşif isteyin.",
     intro: "Çorlu'da PVC pencere ve PVC kapı uygulamalarında açıklığın ölçüsü, kullanım biçimi ve yalıtım ihtiyacı birlikte değerlendirilir.",
     details: "PVC doğrama ve Pimapen olarak anılan sistemlerde cam, profil ve açılım tercihleri ısı yalıtımı ve ses yalıtımı beklentisine göre seçilir. Mevcut doğramalarda PVC pencere ayarı veya Pimapen tamiri gerekiyorsa önce sorunun kaynağı incelenir.",
     uses: "Konut ve iş yerlerinde pencere, balkon kapısı ve dışa açılan kapı açıklıklarına göre çözüm planlanabilir.",
@@ -112,6 +115,7 @@ export const pages: Page[] = [
     faq: [
       { question: "PVC pencere ayarı için pencere değişmesi gerekir mi?", answer: "Her zaman gerekmez. Önce açılma, kapanma ve mekanizma durumu kontrol edilir." },
       { question: "PVC kapı ve pencere ölçüsü nasıl belirlenir?", answer: "Montaj yapılacak açıklığın yerinde ölçülmesiyle uygun doğrama ve açılım planlanır." },
+      { question: "Yeni PVC pencerede cam seçimi neden önemli?", answer: "Isı ve ses yalıtımını yalnızca profil belirlemez. Camın yapısı, doğrama ve montaj detayları birlikte değerlendirilmelidir." },
     ], related: ["/pimapen-tamiri", "/sineklik"],
   },
   {
@@ -126,6 +130,7 @@ export const pages: Page[] = [
     faq: [
       { question: "Pencere kolu zor dönüyorsa ne yapılmalı?", answer: "Kolu zorlamadan önce kilit ve menteşe mekanizmasının kontrol edilmesi gerekir. Sorunu anlatmak için bizi arayabilirsiniz." },
       { question: "Kapanmayan PVC pencereye ayar yapılabilir mi?", answer: "Sorunun kaynağına bağlıdır; menteşe, kanat ve kilit kontrolünden sonra uygun işlem belirlenir." },
+      { question: "Pencere hava alıyorsa fitili değiştirmek yeterli mi?", answer: "Her zaman değil. Fitilin durumu, kanadın kasaya oturması ve doğramanın duvar bağlantısı ayrı ayrı kontrol edilmelidir." },
     ], related: ["/pvc-kapi-pencere", "/sineklik"],
   },
   {
@@ -137,19 +142,25 @@ export const pages: Page[] = [
     uses: "Ofis, dükkân ve konut geçişlerinde iç mekân düzeni ve giriş açıklığına göre uygulanabilir.",
     installation: "Yerinde ölçü ve bağlantı yüzeyi kontrolünden sonra kapı sistemi monte edilir; açılma ve kapanma hareketi denenir.",
     area: "Çorlu merkezli cam kapı taleplerinde Tekirdağ çevresindeki konumunuz için iletişime geçebilirsiniz.",
-    faq: [{ question: "Cam kapı için hangi açılım uygundur?", answer: "Geçiş alanına ve kullanım sıklığına göre sürgülü veya menteşeli seçenekler değerlendirilebilir." }],
+    faq: [
+      { question: "Cam kapı için hangi açılım uygundur?", answer: "Geçiş alanına ve kullanım sıklığına göre sürgülü veya menteşeli seçenekler değerlendirilebilir." },
+      { question: "Cam kapı ile sabit cam bölme birlikte uygulanabilir mi?", answer: "Açıklık ve bağlantı yüzeyi uygunsa sabit cam paneller bir kapıyla birlikte planlanabilir. Yerinde ölçüde net geçiş genişliğini de kontrol ederiz." },
+    ],
     related: ["/aluminyum-sistemleri", "/dusakabin"],
   },
   {
-    path: "/aluminyum-sistemleri", label: "Alüminyum Sistemleri", h1: "Çorlu Alüminyum Sistemleri",
-    title: "Çorlu Alüminyum Kapı ve Pencere Sistemleri | AS YAPI",
-    description: "Çorlu alüminyum sistemleri için kapı, pencere ve cephe uygulamalarında ölçü ve montaj. Tekirdağ çevresi için ücretsiz keşif ve teklif alın.",
+    path: "/aluminyum-sistemleri", label: "Alüminyum Sistemleri", h1: "Çorlu Alüminyum Doğrama Sistemleri",
+    title: "Çorlu Alüminyum Doğrama ve Kış Bahçesi | AS YAPI",
+    description: "Çorlu’da alüminyum kapı, pencere ve kış bahçesi uygulamalarını inceleyin. Profil ve cam seçimi, yerinde ölçü ve ücretsiz keşif için AS YAPI’yı arayın.",
     intro: "Çorlu alüminyum sistemleri uygulamalarında doğramanın kullanılacağı alanın ölçüsü ve açılım ihtiyacı esas alınır.",
     details: "Alüminyum pencere, kapı ve cephe sistemlerinde profil ve cam tercihleri projenin koşullarına göre belirlenir.",
     uses: "Konut ve ticari alanlardaki kapı, pencere ve cephe açıklıkları için değerlendirilebilir.",
     installation: "Yerinde ölçüm sonrası hazırlanan sistemin montajında bağlantılar, açıklık uyumu ve hareketli parçalar kontrol edilir.",
     area: "Çorlu merkezli alüminyum uygulamalarında Tekirdağ çevresindeki konumunuz için görüşebilirsiniz.",
-    faq: [{ question: "Alüminyum pencere için yerinde ölçü alıyor musunuz?", answer: "Evet, açıklığın ve uygulama alanının ölçüsü keşifte değerlendirilebilir." }],
+    faq: [
+      { question: "Alüminyum pencere için yerinde ölçü alıyor musunuz?", answer: "Evet, açıklığın ve uygulama alanının ölçüsü keşifte değerlendirilebilir." },
+      { question: "Kış bahçesi için keşifte hangi bilgiler gerekir?", answer: "Alanı nasıl ve hangi mevsimlerde kullanacağınızı belirtin. Mevcut terasın fotoğrafları ön görüşmeyi kolaylaştırır; çatı ve zemin bağlantıları yerinde incelenir." },
+    ],
     related: ["/cam-kapi", "/kupeste"],
   },
   {

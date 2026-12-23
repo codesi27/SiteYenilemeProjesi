@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "src": "^/index\\.html$",
+      "status": 301,
+      "headers": { "Location": "/" }
+    },
+    {
+      "src": "^/(cam-balkon|dusakabin|sineklik|pvc-kapi-pencere|pimapen-tamiri|cam-kapi|aluminyum-sistemleri|kupeste|celik-kapi|rehber/(?:corlu-cam-balkon-yaptirirken|cam-balkon-avantajlari|corlu-dusakabin-secimi|pimapen-pencere-neden-kapanmaz|plise-sineklik-modelleri|pvc-pencere-ayari-bakimi|kupeste-sistemleri-kullanim-alanlari))(?:\\.html|/)$",
+      "status": 301,
+      "headers": { "Location": "/$1" }
+    },
+    {
+      "src": "^/(cam-balkon|dusakabin|sineklik|pvc-kapi-pencere|pimapen-tamiri|cam-kapi|aluminyum-sistemleri|kupeste|celik-kapi|rehber/(?:corlu-cam-balkon-yaptirirken|cam-balkon-avantajlari|corlu-dusakabin-secimi|pimapen-pencere-neden-kapanmaz|plise-sineklik-modelleri|pvc-pencere-ayari-bakimi|kupeste-sistemleri-kullanim-alanlari))$",
+      "dest": "/$1.html"
+    }
+  ]
+}
